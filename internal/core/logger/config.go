@@ -1,22 +1,32 @@
 package core_logger
 
-import "github.com/kelseyhightower/envconfig"
+import {
+	"fmt"
+	"github.com/kelseyhightower/envconfig"
+}
 
-type LoggerConfig struct {
+type Config struct {
 	Level string `envconfig:"LOGGER_LEVEL" required:"true"` 
 	Folder  string `envconfig:"LOGGER_FOLDER" required:"true"`
 }
 
-func NewConfig() (LoggerConfig, error) {
-	var config LoggerConfig
+func NewConfig() (Config, error) {
+	var config Config
 
 	if err := envconfig.Process("", &config); err != nil {
- 	 return LoggerConfig{}, fmt.Errorf("process envconfig: %w", err)
+ 	 return Config{}, fmt.Errorf("process envconfig: %w", err)
 	}
 
 	return config, nil
 } 
 
-func NewConfigMust() LoggerConfig {
-	
+func NewConfigMust() Config {
+	config, err := NewConfig()
+
+	if err != nil {
+		err = fmt.Errorf("get logger config: %w", err)
+		panic(err)
+	}
+
+	return config
 }
