@@ -4,7 +4,7 @@ export
 export PROJECT_ROOT=$(shell pwd)
 
 
-.PHONY: env-up env-down env-cleanup migrate-create migrate-up migrate-down migrate-action env-port-forward env-port-close
+.PHONY: env-up env-down env-cleanup migrate-create migrate-up migrate-down migrate-action env-port-forward env-port-close todoapp-run
 
 env-up:
 	@docker compose up todoapp-postgres
@@ -54,3 +54,6 @@ migrate-action:
 		-path /migrations \
 		-database "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@todoapp-postgres:5432/$(POSTGRES_DB)?sslmode=disable" \
 		"$(action)"
+
+todoapp-run:
+	@go run cmd/todoapp/main.go
