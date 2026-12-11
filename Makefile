@@ -7,7 +7,7 @@ export PROJECT_ROOT=$(shell pwd)
 .PHONY: env-up env-down env-cleanup migrate-create migrate-up migrate-down migrate-action env-port-forward env-port-close todoapp-run
 
 env-up:
-	@docker compose up todoapp-postgres
+	@docker compose up -d todoapp-postgres
 
 env-down:
 	@docker compose rm -sf todoapp-postgres
@@ -15,7 +15,7 @@ env-down:
 env-cleanup:
 	@read -p "Очистить все volume файлы окружения? Опасность утери данных! (y/N): " ans; \
 	if [ "$$ans" = "y" ]; then \
-		docker compose rm -sf todoapp-postgres && \
+		docker compose rm -sf todoapp-postgres port-forwarder && \
 		rm -rf out/pgdata && \
 		echo "Файлы окружения очищены"; \
 	else \
@@ -56,4 +56,6 @@ migrate-action:
 		"$(action)"
 
 todoapp-run:
-	@go run cmd/todoapp/main.go
+	@export LOGGER_FOLDER=${PROJECT_ROOT}/${LOGGER_FOLDER} && \
+	go mod tidy && \
+	go run cmd/todoapp/main.go
