@@ -73,10 +73,15 @@ func (h *HTTPResponseHandler) PanicResponse(p any, msg string) {
 	h.errorResponse(statusCode, err, msg)
 }
 
+type ErrorResponse struct {
+	Message string `json:"message" example:"failed to create task"`
+	Error   string `json:"error" example:"invalid arguments"`
+}
+
 func (h *HTTPResponseHandler) errorResponse(statusCode int, err error, msg string) {
-	response := map[string]string{
-		"message": msg,
-		"error":   err.Error(),
+	response := ErrorResponse{
+		Message: msg,
+		Error:   err.Error(),
 	}
 
 	h.JSONResponse(response, statusCode)
