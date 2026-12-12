@@ -6,14 +6,16 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/AzhigovAli/go-todoapp/docs"
 	core_logger "github.com/AzhigovAli/go-todoapp/internal/core/logger"
 	core_http_middleware "github.com/AzhigovAli/go-todoapp/internal/core/transport/http/middleware"
+	httpSwagger "github.com/swaggo/http-swagger/v2"
 )
 
 type HTTPServer struct {
-	mux    *http.ServeMux
-	config Config
-	log    *core_logger.Logger
+	mux        *http.ServeMux
+	config     Config
+	log        *core_logger.Logger
 	middleware []core_http_middleware.Middleware
 }
 
@@ -23,9 +25,9 @@ func NewHTTPServer(
 	middleware ...core_http_middleware.Middleware,
 ) *HTTPServer {
 	return &HTTPServer{
-		mux:    http.NewServeMux(),
-		config: config,
-		log:    log,
+		mux:        http.NewServeMux(),
+		config:     config,
+		log:        log,
 		middleware: middleware,
 	}
 }
@@ -36,6 +38,22 @@ func (h *HTTPServer) RegisterAPIRouters(routers ...*APIVersionRouter) {
 
 		h.mux.Handle(prefix+"/", http.StripPrefix(prefix, router))
 	}
+}
+
+func (h *HTTPServer) RegisterSwagger() {
+	h.mux.Handle(
+		"/swagger/",
+		httpSwagger.Handler(
+			httpSwagger.URL("/swagger/doc.json"),
+			httpSwagger.DefaultModelsExpandDepth(-1),
+		),
+	)
+
+	h.mux.HandleFunc("/swagger/doc.json", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(docs.SwaggerInfo.ReadDoc()))
+	})
 }
 
 func (h *HTTPServer) Run(ctx context.Context) error {

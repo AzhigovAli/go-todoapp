@@ -4,7 +4,7 @@ export
 export PROJECT_ROOT=$(shell pwd)
 
 
-.PHONY: env-up env-down env-cleanup migrate-create migrate-up migrate-down migrate-action env-port-forward env-port-close todoapp-run
+.PHONY: env-up env-down env-cleanup migrate-create migrate-up migrate-down migrate-action env-port-forward env-port-close todoapp-run swagger-gen
 
 env-up:
 	@docker compose up -d todoapp-postgres
@@ -59,3 +59,11 @@ todoapp-run:
 	@export LOGGER_FOLDER=${PROJECT_ROOT}/${LOGGER_FOLDER} && \
 	go mod tidy && \
 	go run cmd/todoapp/main.go
+
+swagger-gen:
+	@docker compose run --rm swagger \
+		init \
+		-g cmd/todoapp/main.go \
+		-o docs \
+		--parseInternal \
+		--parseDependency

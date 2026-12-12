@@ -7,7 +7,7 @@ import (
 
 	"github.com/AzhigovAli/go-todoapp/internal/core/domain"
 	core_errors "github.com/AzhigovAli/go-todoapp/internal/core/errors"
-	"github.com/jackc/pgx/v5"
+	core_postgres_pool "github.com/AzhigovAli/go-todoapp/internal/core/repository/postgres/pool"
 )
 
 func (r *UsersPostgresRepository) PatchUser(ctx context.Context, id int, user domain.User) (domain.User, error) {
@@ -29,7 +29,7 @@ func (r *UsersPostgresRepository) PatchUser(ctx context.Context, id int, user do
 
 	err := row.Scan(&userModel.ID, &userModel.FullName, &userModel.PhoneNumber, &userModel.Version)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, core_postgres_pool.ErrNoRows) {
 			return domain.User{}, fmt.Errorf("user with id='%d' concurrently accessed: %w", err, core_errors.ErrConflict)
 		}
 		return domain.User{}, fmt.Errorf("error scan user: %w", err)
